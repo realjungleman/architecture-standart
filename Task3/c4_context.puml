@@ -7,9 +7,17 @@ top to bottom direction
 
 Person(client, "Клиент", "Клиент")
 Person(manager, "Менеджер бэк-офиса", "Менеджер")
+Person(operator, "Оператор КЦ", "Оператор колл-центра")
+
+System(website, "Сайт", "Сайт")
+System(systemcc, "Система КЦ", "Система колл-центра")
 
 System(InternetBank, "Интернет-банк MVP", "Личный кабинет клиента")
 System(ABS, "АБС", "Управляет банковскими операциями")
+
+Rel(client, website, "Отправка заявки на открытие депозита")
+Rel(website, systemcc, "Отправка заявки с данными нового клиента")
+Rel(systemcc,operator, "Обработка заявки")
 
 Rel(client, InternetBank, "Отправка заявки на открытие депозита")
 Rel(InternetBank, ABS, "Отправка заявки")

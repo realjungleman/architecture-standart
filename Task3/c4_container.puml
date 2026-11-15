@@ -6,6 +6,28 @@ top to bottom direction
 !includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
 
 Person(client, "Клиент", "Клиент")
+Person(operator, "Оператор КЦ", "Оператор колл-центра")
+
+System(website, "Сайт", "Сайт")
+
+Container_Boundary(systemcc, "Колл-центр банка", "Взаимодействует с клиентами"){
+    Container(WebCallCenter, "Веб-приложение", "React.js", "Веб-интерфейс")
+    Container(MainSystemCallCenter, "Основной бэкенд", "Java Spring Boot", "Управляет системой КЦ")
+    Container(OrchestratorCallCenter, "Оркестратор микросервисов", "Java Spring Boot", "Управлят микросервисами")
+    ContainerDb(DBCallCenter,"БД заявок", "Java Spring Boot","Получает данные по депозитам из АБС")
+    Container(GateWebsite, "Шлюз сайта", "Java Spring Boot", "Взаимодействует с сайтом")
+}
+
+Rel(WebCallCenter, MainSystemCallCenter, "")
+Rel(MainSystemCallCenter, OrchestratorCallCenter, "")
+Rel(OrchestratorCallCenter, DBCallCenter, "")
+Rel(OrchestratorCallCenter, GateWebsite, "")
+
+
+Rel(client, website, "Отправка заявки на открытие депозита", "https")
+Rel(website, GateWebsite, "Отправка заявки с данными нового клиента", "https")
+Rel(operator, WebCallCenter, "Обработка заявки")
+
 Person(manager, "Менеджер бэк-офиса", "Менеджер")
 
 Container_Boundary(InternetBank, "Интернет-банк MVP"){
@@ -26,7 +48,7 @@ Container_Boundary(ABS, "АБС", "Управляет банковскими о�
     Container(DepositsABS, "Модуль депозитов", "Delphi", "Управляет депозитами")
 }
 
-Rel(client, WebInternetBank, "Отправка заявки на открытие депозита, https")
+Rel(client, WebInternetBank, "Отправка заявки на открытие депозита","https")
 Rel(WebInternetBank, MainSystemInternetBank, "")
 Rel(MainSystemInternetBank, Orchestrator, "")
 Rel(Orchestrator, DatabaseInternetBank, "")
