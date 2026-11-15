@@ -1,0 +1,70 @@
+@startuml
+title Открытие депозитов через интернет-банк. С4 уровень контейнеров
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(client, "Клиент", "Клиент")
+Person(operator, "Оператор КЦ", "Оператор колл-центра")
+
+System(website, "Сайт", "Сайт")
+
+Container_Boundary(systemcc, "Колл-центр банка", "Взаимодействует с клиентами"){
+    Container(WebCallCenter, "Веб-приложение", "React.js", "Веб-интерфейс")
+    Container(MainSystemCallCenter, "Основной бэкенд", "Java Spring Boot", "Управляет системой КЦ")
+    Container(OrchestratorCallCenter, "Оркестратор микросервисов", "Java Spring Boot", "Управлят микросервисами")
+    ContainerDb(DBCallCenter,"БД заявок", "Java Spring Boot","Получает данные по депозитам из АБС")
+    Container(GateWebsite, "Шлюз сайта", "Java Spring Boot", "Взаимодействует с сайтом")
+}
+
+Rel(WebCallCenter, MainSystemCallCenter, "")
+Rel(MainSystemCallCenter, OrchestratorCallCenter, "")
+Rel(OrchestratorCallCenter, DBCallCenter, "")
+Rel(OrchestratorCallCenter, GateWebsite, "")
+
+
+Rel(client, website, "Отправка заявки на открытие депозита", "https")
+Rel(website, GateWebsite, "Отправка заявки с данными нового клиента", "https")
+Rel(operator, WebCallCenter, "Обработка заявки")
+
+Person(manager, "Менеджер бэк-офиса", "Менеджер")
+
+Container_Boundary(InternetBank, "Интернет-банк MVP"){
+    Container(WebInternetBank, "Веб-приложение", "React.js", "Веб-интерфейс")
+    Container(MainSystemInternetBank, "Основной бэкенд", "Java Spring Boot", "Управляет интернет-банком")
+    Container(Orchestrator, "Оркестратор микросервисов", "Java Spring Boot", "Управлят микросервисами")
+    ContainerDb(DatabaseInternetBank, "СУБД", "Oracle", "Хранит актуальные депозиты, данные клиента")
+    ContainerQueue(QueueTasks, "Очередь заявок", "Kafka", "Обмен новыми заявками")
+    ContainerQueue(QueueSync, "Очередь депозитов", "Kafka", "Обмен актуальными депозитами")
+    Container(GateABS, "АБС шлюз", "Java Spring Boot", "Взаимодействует с АБС")
+}
+Container_Boundary(ABS, "АБС", "Управляет банковскими операциями"){
+    Container(WebABS, "Веб-приложение", "Delphi", "Веб-интерфейс")
+    Container(MainSystemABS, "Основной бэкенд", "Delphi, PL/SQL", "Управляет логикой АБС")
+    Container(ApiABS, "API", "Delphi", "Взаимодействует с интернет-банком")
+    Container(SmsABS, "СМС модуль", "Delphi", "Отправляет и получает СМС")
+    ContainerDb(DatabaseABS, "СУБД", "Oracle", "Хранит данные клиентов, ставки, депозиты")
+    Container(DepositsABS, "Модуль депозитов", "Delphi", "Управляет депозитами")
+}
+
+Rel(client, WebInternetBank, "Отправка заявки на открытие депозита","https")
+Rel(WebInternetBank, MainSystemInternetBank, "")
+Rel(MainSystemInternetBank, Orchestrator, "")
+Rel(Orchestrator, DatabaseInternetBank, "")
+Rel(Orchestrator, QueueTasks, "")
+Rel(Orchestrator, QueueSync, "")
+Rel(QueueSync, GateABS, "")
+Rel(QueueTasks, GateABS, "")
+
+Rel(manager, WebABS, "Обработка заявки на открытие депозита")
+Rel(WebABS, MainSystemABS, "")
+Rel(MainSystemABS, SmsABS, "")
+Rel(MainSystemABS, DatabaseABS, "")
+Rel(MainSystemABS, DepositsABS, "")
+Rel(MainSystemABS, ApiABS, "")
+Rel(ApiABS, GateABS,"")
+
+Rel(SmsABS, client, "Отправка СМС-кода подтверждения")
+Rel(client,SmsABS, "Подтверждение открытия депозита")
+@enduml
